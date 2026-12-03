@@ -1,0 +1,9 @@
+[package]
+name = "y2026"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+common.workspace = true
+tracing = "0.1.44"
