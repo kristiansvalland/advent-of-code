@@ -77,7 +77,14 @@ fn count_squares(tree_map: &BTreeSet<usize>, n_cols: usize, n_rows: usize) -> us
     count
 }
 
-/// This is an improved algorithm that is O(n_trees^2). It loops only the trees, not the grid/square sizes an rotations.
+/// Count number of rotated squared in the forest.
+///
+/// This is an improved algorithm compared to [count_rotated_squares].
+///
+/// ## Complexity
+/// O(n_trees^2 log(n_trees)). It loops only the trees, not the grid/square sizes an rotations, meaning
+/// The `n_trees^2` factor comes from two for loops, while log(n_trees) comes from lookup in BTreeSet.
+/// Compared to [count_rotated_squares], a factor of n_cols * n_rows is substituted for n_trees, which itself is <= n_cols*n_rows.
 fn count_rotated_squares_improved(
     mut tree_map: BTreeSet<isize>,
     n_cols: isize,
@@ -120,6 +127,11 @@ fn count_rotated_squares_improved(
     count
 }
 
+/// Count number of rotated squared in the forest.
+///
+/// ## Complexity
+/// O(n_trees * log(n_trees) * n_cols * n_rows)
+/// Three for loops (n_trees, n_cols and n_rows) and BTreeSet lookup.
 fn count_rotated_squares(tree_map: &BTreeSet<usize>, n_cols: usize, n_rows: usize) -> usize {
     let mut count = 0;
     for upper_left in tree_map {
@@ -186,8 +198,6 @@ fn part2(input: &str) -> Result<usize> {
         set.insert(*idx as isize);
         set
     });
-
-    // Ok(count_rotated_squares(&tree_map, n_cols, n_rows))
 
     Ok(count_rotated_squares_improved(
         tree_map,
