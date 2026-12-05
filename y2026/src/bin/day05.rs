@@ -1,20 +1,18 @@
 //! Day 5 2026 Advent of code solution
 
-use std::collections::{BTreeMap, BTreeSet,};
+use std::collections::{BTreeMap, BTreeSet};
 
-use anyhow::{Result};
+use anyhow::{Result, anyhow};
 use nom::{
     IResult, Parser,
     branch::alt,
     bytes::complete::{is_not, tag},
-    character::{
-        complete::{char, space1, usize},
-    },
+    character::complete::{char, space1, usize},
     combinator::all_consuming,
     multi::separated_list1,
     sequence::{delimited, preceded},
 };
-use tracing::{debug};
+use tracing::debug;
 
 #[derive(Debug, Clone)]
 enum Command {
@@ -43,8 +41,7 @@ impl Command {
                 while value > 0 {
                     let d = value % 10;
                     let d = if d == *f { *t } else { d };
-                    out = out
-                        .checked_add(d.checked_mul(place)?)?;
+                    out = out.checked_add(d.checked_mul(place)?)?;
                     value /= 10;
                     if value > 0 {
                         place = place.checked_mul(10)?;
@@ -54,12 +51,12 @@ impl Command {
             }
             Oct => {
                 // Convert to octal representation, yet interpreted as in 10-base still
-                let mut ret = 0;
-                let mut n = 1;
+                let mut ret = 0usize;
+                let mut n = 1usize;
                 while value > 0 {
-                    ret += (value % 8) * n;
+                    ret = ret.checked_add((value % 8).checked_mul(n)?)?;
                     value /= 8;
-                    n *= 10;
+                    n = n.checked_mul(10)?;
                 }
 
                 Some(ret)
@@ -73,12 +70,20 @@ impl Command {
 
 fn digit(input: &str) -> IResult<&str, Command> {
     let (rest, digit) = all_consuming(usize).parse(input)?;
+    if digit > 9 {
+        return Err(nom::Err::Failure(nom::error::Error::new(
+            input,
+            nom::error::ErrorKind::Digit,
+        )));
+    }
     Ok((rest, Command::Digit(digit)))
 }
+
 fn mult(input: &str) -> IResult<&str, Command> {
     let (rest, digit) = all_consuming(preceded(char('*'), usize)).parse(input)?;
     Ok((rest, Command::Mult(digit)))
 }
+
 fn div(input: &str) -> IResult<&str, Command> {
     let (rest, digit) = all_consuming(preceded(char('/'), usize)).parse(input)?;
     Ok((rest, Command::Divide(digit)))
@@ -86,6 +91,12 @@ fn div(input: &str) -> IResult<&str, Command> {
 
 fn repl(input: &str) -> IResult<&str, Command> {
     let (rest, (first, _, second)) = all_consuming((usize, tag("->"), usize)).parse(input)?;
+    if first > 9 || second > 9 {
+        return Err(nom::Err::Failure(nom::error::Error::new(
+            input,
+            nom::error::ErrorKind::Digit,
+        )));
+    }
 
     Ok((rest, Command::Replace(first, second)))
 }
@@ -113,22 +124,25 @@ fn parse(input: &str) -> Result<Vec<Command>> {
 }
 
 /// Solves part 1 and 2 using breadth-first search (BFS).
-/// 
-/// Assuming a vocabulary of `command_set`, and limited to a depth `max_depth` (None implies unbounded) and constrained
+///
+/// Assuming a command vocabulary (buttons available) of `vocabulary`, and limited to a depth `max_depth` (None implies unbounded) and constrained
 /// to values of at most `bounded` (None implies unbounded), find all the reachable values by applying a command,
 /// starting with the open set of [0].
-fn bfs_values_bounded(vocabulary: &Vec<Command>, max_depth: Option<usize>, bounded: Option<usize>) -> BTreeMap<usize, Vec<Command>> {
+fn bfs_values_bounded(
+    vocabulary: &[Command],
+    max_depth: Option<usize>,
+    bounded: Option<usize>,
+) -> BTreeMap<usize, Vec<Command>> {
     let mut seen: BTreeMap<usize, Vec<Command>> = BTreeMap::new();
     let mut open: BTreeSet<usize> = BTreeSet::new();
     seen.insert(0, Vec::new());
     open.insert(0);
     let mut steps = 0;
-    while open.len() > 0 && max_depth.is_none_or(|m| m>steps) {
+    while !open.is_empty() && max_depth.is_none_or(|m| m > steps) {
         steps += 1;
         let mut frontier = std::mem::take(&mut open);
-        open.clear();
         while let Some(current) = frontier.pop_first() {
-            let current_path: Vec<Command> = seen.get(&current).unwrap().iter().cloned().collect();
+            let current_path: Vec<Command> = seen.get(&current).unwrap().to_vec();
             for cmd in vocabulary {
                 let next = cmd.next(current).expect("no overflow");
                 if bounded.is_some_and(|b| b < next) || seen.contains_key(&next) {
