@@ -1,4 +1,4 @@
-//! Day 3 2026 Advent of code solution
+//! Day 4 2026 Advent of code solution
 
 use anyhow::Result;
 use tracing::{debug, info};
