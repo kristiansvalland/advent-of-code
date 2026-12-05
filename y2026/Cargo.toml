@@ -6,4 +6,5 @@ edition.workspace = true
 [dependencies]
 anyhow = "1.0.105"
 common.workspace = true
+nom = "8.0.0"
 tracing = "0.1.44"
