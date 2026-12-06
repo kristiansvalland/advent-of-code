@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use nom::{
     IResult, Parser,
     branch::alt,
@@ -27,7 +27,7 @@ enum Command {
 impl Command {
     /// Apply self to value to find next number.
     fn next(&self, mut value: usize) -> Option<usize> {
-        use Command::*;
+        use Command::{Backspace, Digit, Divide, Mult, Oct, Replace};
         let checked: Option<usize> = match self {
             Digit(d) => (value.checked_mul(10)?).checked_add(*d),
             Mult(d) => value.checked_mul(*d),
@@ -115,6 +115,7 @@ fn command_parser(button_str: &str) -> IResult<&str, Command> {
     Ok((rest, command))
 }
 
+#[allow(clippy::redundant_closure_for_method_calls)]
 fn parse(input: &str) -> Result<Vec<Command>> {
     let input = input.trim();
     let (_, x) = all_consuming(separated_list1(space1, command_parser))
@@ -142,7 +143,7 @@ fn bfs_values_bounded(
         steps += 1;
         let mut frontier = std::mem::take(&mut open);
         while let Some(current) = frontier.pop_first() {
-            let current_path: Vec<Command> = seen.get(&current).unwrap().to_vec();
+            let current_path: Vec<Command> = seen.get(&current).unwrap().clone();
             for cmd in vocabulary {
                 let next = cmd.next(current).expect("no overflow");
                 if bounded.is_some_and(|b| b < next) || seen.contains_key(&next) {
@@ -185,13 +186,13 @@ mod tests {
 
     #[test]
     fn part1_example() -> Result<()> {
-        assert_eq!(part1(EXAMPLE)?, 4268);
+        assert_eq!(part1(EXAMPLE)?, 4_268);
         Ok(())
     }
 
     #[test]
     fn part2_example() -> Result<()> {
-        assert_eq!(part2(EXAMPLE)?, 35332647);
+        assert_eq!(part2(EXAMPLE)?, 35_332_647);
         Ok(())
     }
 }

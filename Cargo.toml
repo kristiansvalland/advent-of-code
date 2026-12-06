@@ -9,5 +9,9 @@ edition = "2024"
 [workspace.dependencies]
 common = { path = "common" }
 
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unnecessary_wraps = "allow"
+
 [profile.release]
 debug = true

@@ -60,7 +60,7 @@ fn part2(input: &str) -> Result<u64> {
 fn numbers(input: &str) -> Result<Vec<u64>> {
     let res = input
         .lines()
-        .map(|line| u64::from_str_radix(line, 10))
+        .map(str::parse::<u64>)
         .collect::<Result<Vec<u64>, ParseIntError>>()?;
 
     Ok(res)
@@ -95,13 +95,13 @@ mod tests {
 
     #[test]
     fn part1_example() -> Result<()> {
-        assert_eq!(part1(EXAMPLE)?, 186276);
+        assert_eq!(part1(EXAMPLE)?, 186_276);
         Ok(())
     }
 
     #[test]
     fn part2_example() -> Result<()> {
-        assert_eq!(part2(EXAMPLE)?, 193050);
+        assert_eq!(part2(EXAMPLE)?, 193_050);
         Ok(())
     }
 }

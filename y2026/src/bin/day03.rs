@@ -39,7 +39,7 @@ fn tree_indices(input: &str) -> Result<(Vec<usize>, usize, usize)> {
                 if c == '#' {
                     return Some(offset + i);
                 }
-                return None;
+                None
             });
 
             acc.extend(indices_it);
@@ -60,7 +60,7 @@ fn count_squares(tree_map: &BTreeSet<usize>, n_cols: usize, n_rows: usize) -> us
             continue;
         }
 
-        for square_size in 1..(max_square_size + 1) {
+        for square_size in 1..=max_square_size {
             let (tr, bl, br) = (
                 upper_left + square_size,
                 upper_left + n_cols * square_size,
@@ -79,12 +79,12 @@ fn count_squares(tree_map: &BTreeSet<usize>, n_cols: usize, n_rows: usize) -> us
 
 /// Count number of rotated squared in the forest.
 ///
-/// This is an improved algorithm compared to [count_rotated_squares].
+/// This is an improved algorithm compared to [`count_rotated_squares`].
 ///
 /// ## Complexity
-/// O(n_trees^2 log(n_trees)). It loops only the trees, not the grid/square sizes an rotations, meaning
-/// The `n_trees^2` factor comes from two for loops, while log(n_trees) comes from lookup in BTreeSet.
-/// Compared to [count_rotated_squares], a factor of n_cols * n_rows is substituted for n_trees, which itself is <= n_cols*n_rows.
+/// `O(n_trees^2 log(n_trees)`). It loops only the trees, not the grid/square sizes an rotations, meaning
+/// The `n_trees^2` factor comes from two for loops, while `log(n_trees)` comes from lookup in `BTreeSet`.
+/// Compared to [`count_rotated_squares`], a factor of `n_cols * n_rows` is substituted for `n_trees`, which itself is <= `n_cols * n_rows`.
 fn count_rotated_squares_improved(
     mut tree_map: BTreeSet<isize>,
     n_cols: isize,
@@ -130,8 +130,8 @@ fn count_rotated_squares_improved(
 /// Count number of rotated squared in the forest.
 ///
 /// ## Complexity
-/// O(n_trees * log(n_trees) * n_cols * n_rows)
-/// Three for loops (n_trees, n_cols and n_rows) and BTreeSet lookup.
+/// `O(n_trees * log(n_trees) * n_cols * n_rows)`
+/// Three for loops (`n_trees`, `n_cols` and `n_rows`) and `BTreeSet` lookup.
 fn count_rotated_squares(tree_map: &BTreeSet<usize>, n_cols: usize, n_rows: usize) -> usize {
     let mut count = 0;
     for upper_left in tree_map {
@@ -195,14 +195,15 @@ fn part2_alt(input: &str) -> Result<usize> {
 fn part2(input: &str) -> Result<usize> {
     let (tree_indices, n_cols, n_rows) = tree_indices(input)?;
     let tree_map = tree_indices.iter().fold(BTreeSet::new(), |mut set, idx| {
-        set.insert(*idx as isize);
+        let n = isize::try_from(*idx).unwrap();
+        set.insert(n);
         set
     });
 
     Ok(count_rotated_squares_improved(
         tree_map,
-        n_cols as isize,
-        n_rows as isize,
+        isize::try_from(n_cols)?,
+        isize::try_from(n_rows)?,
     ))
 }
 

@@ -29,7 +29,7 @@ fn repeating_length(input: &str) -> usize {
             return l;
         }
     }
-    return input.len();
+    input.len()
 }
 
 fn part1(input: &str) -> Result<usize> {
@@ -38,7 +38,7 @@ fn part1(input: &str) -> Result<usize> {
 }
 
 fn part2(input: &str) -> Result<usize> {
-    let combined = input.replace("\n", "");
+    let combined = input.replace('\n', "");
     let answer = repeating_length(&combined);
     Ok(answer)
 }

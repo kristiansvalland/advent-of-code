@@ -6,3 +6,6 @@ edition.workspace = true
 [dependencies]
 anyhow = "1.0.105"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[lints]
+workspace = true

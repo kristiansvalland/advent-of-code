@@ -40,9 +40,9 @@ fn part1(input: &str) -> Result<usize> {
 
 fn rearrange_program(program: &[usize]) -> Vec<usize> {
     let mut ret: Vec<usize> = program.into();
-    ret.sort_by(|l, r| ((r + 6 - 1) % 6).cmp(&((l + 6 - 1) % 6)));
+    ret.sort_by_key(|l| std::cmp::Reverse((l + 6 - 1) % 6));
 
-    return ret;
+    ret
 }
 
 fn part2(input: &str) -> Result<usize> {

@@ -11,7 +11,7 @@ use tracing_subscriber::filter::LevelFilter;
 /// Installs a global `tracing` subscriber that writes to stderr, filtered by
 /// the `RUST_LOG` environment variable. Defaults to error log level.
 ///
-/// RUST_LOG configures env-filter. Examples: `RUST_LOG=debug` or
+/// `RUST_LOG` configures env-filter. Examples: `RUST_LOG=debug` or
 /// `RUST_LOG=day01=trace`.
 fn init_logging() -> Result<()> {
     let filter = EnvFilter::builder()
@@ -36,7 +36,12 @@ fn read_input(year: u16, day: u8) -> String {
 ///
 /// Example files are optional and located at `inputs/YYYY/dayDD.example*.txt`
 /// (e.g. `./inputs/2026/day01.example.txt`, `./inputs/2025/day01.example2.txt`).
-/// Examples are run in sorted order    .
+/// Examples are run in sorted order.
+///
+/// ## Errors
+///
+/// Returns an error if logging cannot be initialised, or if either part fails on
+/// any example or on the real input.
 pub fn run<A: Display, B: Display, E>(
     year: u16,
     day: u8,
@@ -90,9 +95,11 @@ fn example_paths(year: u16, day: u8) -> Vec<PathBuf> {
     let mut paths: Vec<PathBuf> = entries
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&prefix) && n.ends_with(".txt"))
+            let is_txt = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("txt"));
+            is_txt
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with(&prefix))
         })
         .collect();
     paths.sort();
