@@ -1,10 +1,12 @@
 //! Shared helpers for Advent of Code solutions.
+pub mod cartesian;
+pub mod gaussian;
 
 use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::filter::LevelFilter;
 
@@ -25,7 +27,7 @@ fn init_logging() -> Result<()> {
 }
 
 /// Reads the puzzle input for `year`/`day` from `./inputs/<year>/dayNN.txt`
-fn read_input(year: u16, day: u8) -> String {
+fn read_input(year: u16, day: u8) -> Result<String> {
     read(&inputs_dir(year).join(format!("day{day:02}.txt")))
 }
 
@@ -55,10 +57,12 @@ where
     for path in example_paths(year, day) {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         println!("== {name} ==");
-        run_parts(&read(&path), &part1, &part2)?;
+        let input = read(&path)?;
+        let _ = run_parts(&input, &part1, &part2);
     }
     println!("== input ==");
-    run_parts(&read_input(year, day), &part1, &part2)?;
+    let input = read_input(year, day)?;
+    run_parts(&input, &part1, &part2)?;
     Ok(())
 }
 
@@ -106,7 +110,7 @@ fn example_paths(year: u16, day: u8) -> Vec<PathBuf> {
     paths
 }
 
-fn read(path: &Path) -> String {
+fn read(path: &Path) -> Result<String> {
     std::fs::read_to_string(path)
-        .unwrap_or_else(|e| panic!("failed to read input {}: {e}", path.display()))
+        .map_err(|e| anyhow!("failed to read input {}: {e}", path.display()))
 }
