@@ -1,4 +1,5 @@
 //! Shared helpers for Advent of Code solutions.
+pub mod astar;
 pub mod cartesian;
 pub mod gaussian;
 
@@ -44,7 +45,7 @@ fn read_input(year: u16, day: u8) -> Result<String> {
 ///
 /// Returns an error if logging cannot be initialised, or if either part fails on
 /// any example or on the real input.
-pub fn run<A: Display, B: Display, E>(
+pub fn run<A: Display, B: Display, E: Display>(
     year: u16,
     day: u8,
     part1: impl Fn(&str) -> Result<A, E>,
@@ -58,7 +59,9 @@ where
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         println!("== {name} ==");
         let input = read(&path)?;
-        let _ = run_parts(&input, &part1, &part2);
+        if let Err(err) = run_parts(&input, &part1, &part2) {
+            println!("{err}");
+        }
     }
     println!("== input ==");
     let input = read_input(year, day)?;

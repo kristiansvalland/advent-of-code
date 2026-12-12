@@ -5,6 +5,7 @@ edition.workspace = true
 
 [dependencies]
 anyhow = "1.0.105"
+ordered-float = "5.5.1"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
 [lints]
